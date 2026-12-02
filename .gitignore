@@ -1,0 +1,20 @@
+# Dependencias
+node_modules/
+
+# Build de produccion
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Entorno
+.env
+.env.*
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

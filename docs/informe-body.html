@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Informe de simulacion</title>
+<style>
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #808080; padding: 3pt 5pt; vertical-align: top; }
+  th { background-color: #e8eef5; }
+</style>
+</head>
+<body>
+
+<h1>1. Introducción</h1>
+<p>La logística empresarial busca que el producto correcto llegue al cliente correcto, en la cantidad, el momento y las condiciones adecuadas. Dentro de esa cadena, el centro de distribución es el corazón de la operación: allí convergen la mercancía de los proveedores, los sistemas de información y el trabajo de las personas que preparan cada pedido. Un error en cualquiera de sus etapas, ya sea recibir sin registrar, almacenar sin criterio, preparar un pedido incompleto o despachar hacia la ruta equivocada, termina en reclamos, sobrecostos y clientes perdidos.</p>
+<p>Este informe presenta el simulador 3D interactivo «Logistics Tycoon: Centro de Distribución», desarrollado como proyecto del curso de Logística Empresarial. La simulación representa, de forma jugable, el proceso logístico completo de un centro de distribución: desde la llegada del camión del proveedor y el registro de la mercancía, pasando por la inspección de calidad, el almacenamiento dirigido, la preparación y el empaque de los pedidos, hasta el despacho y la entrega al cliente final.</p>
+<p>A diferencia de una maqueta o de una animación pasiva, el simulador se juega: cada etapa es una misión que la persona debe ejecutar con sus propias manos dentro de un almacén tridimensional, con trabajadores que cumplen sus rutinas, un montacargas y un camión que se conducen de verdad, y sistemas de información (WMS y TMS) que registran cada movimiento. Todo lo que ocurre en el juego es consecuencia de las decisiones del jugador y se evalúa con indicadores: puntaje, errores, precisión de decisiones y estrellas.</p>
+<p>El documento se organiza de la siguiente manera: en primer lugar los objetivos del proyecto; luego el escenario y el pedido de ejemplo; después el proceso logístico representado y el centro de distribución simulado; a continuación la descripción técnica y las formas de interacción; y finalmente la importancia del proceso para la empresa, los resultados de las pruebas y las conclusiones.</p>
+
+<h1>2. Objetivos</h1>
+<h2>2.1 Objetivo general</h2>
+<p>Desarrollar un simulador 3D interactivo que represente el proceso logístico completo de un centro de distribución, de manera que los conceptos del curso puedan comprenderse practicándolos dentro de un escenario virtual que refleja la operación real.</p>
+<h2>2.2 Objetivos específicos</h2>
+<ul>
+<li>Diseñar y construir un centro de distribución virtual con sus zonas, estanterías codificadas, muelles y áreas de trabajo.</li>
+<li>Implementar las ocho etapas del proceso logístico como misiones jugables y encadenadas: recepción, inspección, almacenamiento, preparación, empaque, despacho y distribución, además de una jornada final que las integra.</li>
+<li>Integrar sistemas de información tipo WMS y TMS que registren cada movimiento del mundo virtual y validen cada tarea con datos reales: inventario por ubicación, pedidos, rutas y documentos de despacho.</li>
+<li>Incorporar el trabajo humano y los vehículos (montacargas y camión) con normas de seguridad que condicionen la operación.</li>
+<li>Evaluar el desempeño del jugador mediante indicadores: puntaje, precisión de decisiones, errores, estrellas y costos logísticos estimados.</li>
+<li>Validar el funcionamiento del simulador completando una jornada logística de principio a fin.</li>
+</ul>
+
+<h1>3. El escenario y el pedido de ejemplo</h1>
+<p>La simulación se desarrolla en el centro de distribución de la empresa ficticia <b>Logistics Tycoon</b>, dedicada a la distribución de productos de consumo masivo: abarrotes, conservas, bebidas, lácteos, limpieza, cuidado personal y electrodomésticos. El catálogo del sistema contiene 14 productos (SKU), entre ellos arroz extra de 5 kg, aceite vegetal de 1 L, atún en aceite, gaseosa de 1.5 L y leche evaporada refrigerada (conservada entre 2 y 8 °C).</p>
+<p>La empresa atiende a clientes de cuatro zonas de reparto (Norte, Sur, Este y Oeste), entre los que se encuentran la Bodega La Merced, el Minimarket San Pedro, el Autoservicio El Sol y la Distribuidora Andina.</p>
+<p>Para explicar el proceso se toma como ejemplo un pedido real del juego, generado por el WMS:</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<tr><th>SKU</th><th>Producto</th><th>Cantidad</th><th>Ubicación sugerida</th></tr>
+<tr><td>ATU-001</td><td>Atún en aceite 170 g</td><td>2</td><td>A-05-N2</td></tr>
+<tr><td>ARR-001</td><td>Arroz extra 5 kg</td><td>1</td><td>A-01-N1</td></tr>
+<tr><td>JUG-001</td><td>Jugo de naranja 1 L</td><td>3</td><td>C-01-N1</td></tr>
+</table>
+<p>El pedido pertenece a la Bodega La Merced, con destino Norte (Av. Los Álamos 1450), y contiene 6 unidades en total. El simulador exige recoger exactamente esas unidades, ni más ni menos: el WMS valida las cantidades antes de permitir continuar, igual que en la operación real.</p>
+<p>Además, la misión final plantea una jornada completa con tres pedidos y ventanas horarias:</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<tr><th>Cliente</th><th>Destino</th><th>Productos</th><th>Ventana horaria</th></tr>
+<tr><td>Bodega La Merced</td><td>Norte</td><td>Gaseosa 1.5 L (2) + Agua mineral 2.5 L (2)</td><td>09:00 – 11:00</td></tr>
+<tr><td>Minimarket San Pedro</td><td>Sur</td><td>Fideos tallarín 500 g (3) + Azúcar rubia 1 kg (2)</td><td>11:00 – 13:00</td></tr>
+<tr><td>Autoservicio El Sol</td><td>Este</td><td>Atún en aceite 170 g (3) + Conserva de durazno 500 g (2)</td><td>13:00 – 15:00</td></tr>
+</table>
+<p>Las ventanas horarias obligan a planificar: preparar y despachar los pedidos en el orden correcto para cumplir cada compromiso de entrega.</p>
+
+<h1>4. El proceso logístico representado</h1>
+<p>El proceso se divide en ocho etapas que se ejecutan de forma encadenada: una etapa solo puede completarse cuando la anterior ha terminado. Cada etapa corresponde a una misión del simulador, con su objetivo, su tiempo objetivo y su evaluación.</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<tr><th>Etapa</th><th>Qué ocurre en la operación</th><th>Cómo se juega en el simulador</th></tr>
+<tr><td>1. Recepción de mercancía</td><td>Llega el camión del proveedor con la carga anunciada por el aviso de llegada (ASN); la mercancía se descarga y se registra contra ese aviso.</td><td>Se descargan las cajas del camión T1 en el Muelle 1 y se registran una a una en el terminal WMS; la etapa cierra verificando el conteo físico contra el documento.</td></tr>
+<tr><td>2. Inspección de calidad</td><td>Se controla que la mercancía cumpla los requisitos (etiqueta, código y estado); lo no conforme se separa con su incidencia registrada.</td><td>En la mesa de inspección se decide aprobar o rechazar cada caja; las rechazadas pasan a cuarentena y el WMS registra la incidencia.</td></tr>
+<tr><td>3. Almacenamiento</td><td>La ubicación dirigida asigna un lugar según rotación y espacio; guardar según el sistema acelera el picking posterior.</td><td>Se guardan las cajas aprobadas en sus direcciones (por ejemplo, A-05-N2) y el palet a granel se traslada con el montacargas respetando las normas de seguridad.</td></tr>
+<tr><td>4. Preparación de pedidos (picking)</td><td>Es la operación más costosa del almacén: recoger el SKU y la cantidad exacta de cada línea del pedido.</td><td>Con un tote y el lector, se recorre el almacén tomando las unidades indicadas por el WMS, y el pedido se valida completo en la estación de preparación.</td></tr>
+<tr><td>5. Empaque y etiquetado</td><td>El pedido se protege con el embalaje adecuado a su volumen y se identifica con su etiqueta de envío (código QR).</td><td>Se elige el tamaño de caja (pequeña, mediana o grande), se cierra el paquete, se pesa y se pega la etiqueta impresa; el pedido queda EMPAQUETADO.</td></tr>
+<tr><td>6. Despacho</td><td>Los bultos se clasifican por destino y se verifican contra la guía de remisión antes de cargar.</td><td>El paquete se clasifica en la bahía de su zona (Norte, Sur, Este u Oeste), se escanea y se carga en el camión T3 del Muelle 3.</td></tr>
+<tr><td>7. Distribución (última milla)</td><td>El pedido viaja hasta el cliente y solo se considera entregado con su confirmación (prueba de entrega).</td><td>Se conduce el camión por el patio, el portón y la vía hasta el cliente; allí se confirma la entrega y el pedido pasa a ENTREGADO.</td></tr>
+<tr><td>8. Jornada completa</td><td>La operación real combina todas las etapas con prioridades, ventanas horarias e imprevistos que obligan a replanificar.</td><td>Misión final: tres pedidos con ventana horaria, una alarma IoT de temperatura que debe atenderse y una replanificación del TMS a mitad de la jornada; el día cierra en la consola TMS con el informe de KPIs y costos.</td></tr>
+</table>
+<h2>4.1 Estados del pedido</h2>
+<p>El pedido avanza por estados que reflejan su posición en el proceso, y cada cambio queda registrado con su hora en el historial del pedido:</p>
+<p><b>PENDIENTE</b> (registrado en el sistema) → <b>EN PREPARACIÓN</b> (picking en curso) → <b>EMPAQUETADO</b> (embalado y etiquetado) → <b>DESPACHADO</b> (cargado en el camión) → <b>ENTREGADO</b> (confirmado por el cliente).</p>
+<p>Estos estados son visibles en todo momento desde el panel de pedidos del simulador (tecla O).</p>
+
+<h1>5. El centro de distribución simulado</h1>
+<p>El centro de distribución virtual ocupa una nave de 88 × 64 metros con 10 metros de altura, organizada según el flujo del pedido y señalizada con letreros dentro de la escena, de manera que el recorrido pueda seguirse a simple vista.</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<tr><th>Zona</th><th>Función en el proceso</th></tr>
+<tr><td>Muelles 1 y 2 (recepción)</td><td>Recibir los camiones de los proveedores (T1 y T2) y descargar la mercancía.</td></tr>
+<tr><td>Zona de recepción</td><td>Descarga, conteo y registro inicial de las cajas; cinta transportadora hacia inspección.</td></tr>
+<tr><td>Inspección / Calidad</td><td>Mesas de control de la mercancía y zona de cuarentena para los productos no conformes.</td></tr>
+<tr><td>Área de almacenamiento (racks A, B y C)</td><td>72 ubicaciones codificadas (3 filas × 8 cuerpos × 3 niveles, por ejemplo C-04-N2) con su almacén a granel para pallets.</td></tr>
+<tr><td>Preparación de pedidos</td><td>Pila de totes, carrito de picking y estación de validación del pedido.</td></tr>
+<tr><td>Empaquetado y etiquetado</td><td>Mesa de empaque, balanza, impresora de etiquetas y cinta principal hacia clasificación.</td></tr>
+<tr><td>Clasificación</td><td>Mesa de sorteo y cuatro bahías por destino: Bahía 1 (Norte), Bahía 2 (Sur), Bahía 3 (Este) y Bahía 4 (Oeste).</td></tr>
+<tr><td>Despacho</td><td>Patio de maniobras con los muelles 3 y 4; carga de los camiones de reparto (T3 y T4).</td></tr>
+<tr><td>Oficina de supervisión</td><td>Terminal WMS con los indicadores del día y consola TMS para las rutas y el cierre de la jornada.</td></tr>
+<tr><td>Exteriores</td><td>Portón de salida, vía interna, autopista y el destino del cliente; estacionamiento del montacargas.</td></tr>
+</table>
+<p>Además de las zonas del pedido, la nave incluye elementos propios de una operación real: catorce trabajadores que cumplen sus rutinas, un montacargas y un camión que el jugador puede conducir, pallets, señales de seguridad, sensores IoT y una oficina de supervisión.</p>
+
+<h1>6. Descripción técnica de la simulación</h1>
+<p>El simulador es una aplicación web: se ejecuta directamente en el navegador, sin instalar programas adicionales. Está desarrollado con HTML, CSS y JavaScript, y el escenario 3D se construye con la biblioteca Three.js (WebGL) a partir de formas simples, lo que mantiene el rendimiento y la estabilidad. El estado del mundo (inventario, pedidos, mercancía en el piso, vehículos y puntaje) es la única fuente de verdad: el panel, las misiones y la evaluación leen de ahí, y nada se simula por separado.</p>
+<p>El programa implementa, además: agarre y transporte de cajas, paquetes y totes; conducción de vehículos con aceleración, frenado y giro; movimiento de horquillas del montacargas; colisiones con racks y estanterías; y una alarma IoT de temperatura y una replanificación del TMS como eventos de la jornada final.</p>
+<h2>6.1 Controles disponibles</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<tr><th>Control</th><th>Acción</th></tr>
+<tr><td>W, A, S, D</td><td>Caminar por el almacén (A y D se desplazan lateralmente respecto de la cámara).</td></tr>
+<tr><td>Shift</td><td>Correr.</td></tr>
+<tr><td>Ratón o flechas</td><td>Mover la cámara en tercera persona (también se puede arrastrar con el clic sostenido).</td></tr>
+<tr><td>E</td><td>Interactuar: escanear, usar terminales, aprobar o rechazar, subir y bajar de vehículos.</td></tr>
+<tr><td>F</td><td>A pie: recoger o soltar caja, tote o paquete. Montacargas: bajar horquillas y recoger o soltar palet.</td></tr>
+<tr><td>R</td><td>Montacargas: subir horquillas.</td></tr>
+<tr><td>Espacio</td><td>Freno (montacargas y camión).</td></tr>
+<tr><td>Tab / O / M</td><td>Inventario del WMS / panel de pedidos / minimapa.</td></tr>
+<tr><td>Esc</td><td>Pausa: liberar el mouse, reanudar o reiniciar la misión.</td></tr>
+<tr><td>Vehículos</td><td>W y S aceleran y retroceden; A y D giran; Espacio frena.</td></tr>
+</table>
+<h2>6.2 Modo de juego y progresión</h2>
+<p>La jornada se compone de ocho misiones encadenadas; al completar cada una se muestra un resumen con el puntaje, los errores, la precisión y las estrellas obtenidas. Desde el menú inicial se puede iniciar un turno nuevo, continuar la jornada o ingresar directamente a cualquier etapa ya desbloqueada, lo que permite utilizarlo como material de exposición sin repetir todo el recorrido. El progreso se guarda automáticamente en el navegador.</p>
+<h2>6.3 Panel de información y evaluación</h2>
+<p>Durante el juego hay paneles permanentes y tarjetas educativas: la tecla Tab muestra el inventario del WMS por ubicación; la tecla O, los pedidos con su estado; y la tecla M, un minimapa del centro. Además, en cada etapa aparecen tarjetas que explican lo que se está haciendo, su nombre en la logística real y la tecnología involucrada, junto con micro-decisiones como aprobar o rechazar una caja, elegir el embalaje o verificar el conteo.</p>
+<p>El desempeño se evalúa con indicadores objetivos: cada acción correcta suma puntos y cada error penaliza; el puntaje final incluye un bono de tiempo, de modo que terminar antes del tiempo objetivo rinde más. La calificación se expresa en estrellas: tres estrellas exigen cero errores y terminar dentro del tiempo objetivo; con hasta dos errores se obtienen dos estrellas; y con más de dos, una. La precisión mide el porcentaje de decisiones correctas. Al cerrar la jornada, el simulador genera un informe final con los KPIs y una estimación de costos logísticos (mano de obra a S/ 22 por hora, almacenamiento a S/ 0.35 por caja-día, transporte a S/ 3.8 por kilómetro y una penalidad de S/ 18 por incidente logístico).</p>
+
+<h1>7. Importancia del proceso para la empresa</h1>
+<p>El simulador permite comprobar, jugando, por qué cada etapa del proceso importa para una empresa de distribución:</p>
+<ul>
+<li><b>Precisión:</b> el picking guiado por ubicaciones y la validación de cantidades reducen los errores al preparar el pedido; en el juego, un tote incompleto no pasa la validación del WMS.</li>
+<li><b>Rapidez:</b> una distribución ordenada del almacén y la ruta sugerida por pasillos acortan los recorridos y el tiempo de preparación.</li>
+<li><b>Trazabilidad:</b> cada etapa cambia el estado del pedido y cada movimiento queda registrado, de modo que siempre se sabe en qué punto se encuentra la mercancía.</li>
+<li><b>Calidad de servicio:</b> el control de calidad en la recepción y la verificación antes del despacho ayudan a que el cliente reciba exactamente lo que pidió.</li>
+<li><b>Orden y seguridad:</b> áreas delimitadas, señalización, circulación separada y las normas del montacargas protegen a las personas y a la mercadería.</li>
+</ul>
+
+<h1>8. Resultados de la validación</h1>
+<p>Para validar el funcionamiento del proyecto se completó la jornada final de principio a fin, con los tres pedidos del día. Los resultados de esa partida de prueba fueron los siguientes:</p>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+<tr><th>Indicador</th><th>Resultado</th></tr>
+<tr><td>Pedidos preparados y entregados</td><td>3 de 3 (Norte, Sur y Este)</td></tr>
+<tr><td>Exactitud de preparación (picking)</td><td>100 %</td></tr>
+<tr><td>Errores registrados</td><td>0</td></tr>
+<tr><td>Calificación</td><td>Tres estrellas (máxima)</td></tr>
+<tr><td>Puntaje final</td><td>Aproximadamente 6 435 puntos (incluye bono de tiempo)</td></tr>
+<tr><td>Cierre de jornada</td><td>Informe final generado con KPIs y costos</td></tr>
+</table>
+<p>Durante las pruebas también se verificó el funcionamiento de los controles de movimiento y de cámara, las reglas de seguridad del montacargas (por ejemplo, el sistema rechaza soltar un palet con las horquillas altas o circular con la carga levantada) y el registro correcto de cada penalización cuando se comete un error.</p>
+
+<h1>9. Conclusiones</h1>
+<ul>
+<li>El proceso de preparación y despacho es una cadena: cada etapa depende de la anterior y un error se propaga hasta el cliente. Un pedido mal preparado no se descubre en el despacho, se descubre en la entrega.</li>
+<li>Representar un pedido concreto, con sus productos, cantidades y ubicaciones, permite entender cómo se relacionan el sistema de información (WMS y TMS), el espacio del almacén y el trabajo de las personas.</li>
+<li>La calidad y la trazabilidad (controlar en la recepción, registrar cada movimiento y validar antes de despachar) determinan la satisfacción del cliente y el costo final de la operación.</li>
+<li>La seguridad es parte de la operación: las normas del montacargas y la prioridad del peatón no son adornos, condicionan el resultado de la jornada.</li>
+<li>El simulador cumplió su objetivo como herramienta de apoyo para el curso: permite explicar el proceso logístico completo de manera visual e interactiva, y comprobar con indicadores (puntaje, precisión y estrellas) que hacer las cosas bien tiene un impacto directo en los resultados.</li>
+</ul>
+
+<h1>10. Referencias</h1>
+<ul>
+<li>Chopra, S. y Meindl, P. (2013). <i>Administración de la cadena de suministro: estrategia, planeación y operación</i> (5.ª ed.). Pearson Educación.</li>
+<li>Ballou, R. H. (2004). <i>Logística: administración de la cadena de suministro</i> (5.ª ed.). Pearson Educación.</li>
+<li>Bowersox, D. J., Closs, D. J. y Cooper, M. B. (2007). <i>Administración y logística en la cadena de suministro</i> (2.ª ed.). McGraw-Hill.</li>
+</ul>
+
+<h1>Anexo A. Cómo ejecutar el simulador</h1>
+<ul>
+<li><b>Requisitos:</b> Node.js 18 o superior y un navegador moderno (Chrome, Edge o Firefox) con WebGL.</li>
+<li><b>Instalación (una sola vez):</b> ejecutar <b>npm install</b> dentro de la carpeta del proyecto.</li>
+<li><b>Ejecución:</b> ejecutar <b>npm run dev</b> y abrir en el navegador la dirección que muestra la consola (por ejemplo, http://localhost:5173).</li>
+<li><b>Versión de producción:</b> ejecutar <b>npm run build</b> y luego <b>npm run preview</b>.</li>
+<li><b>Nota:</b> el progreso se guarda en el navegador; desde el menú inicial se puede reiniciar el turno o entrar a cualquier etapa desbloqueada.</li>
+</ul>
+
+</body>
+</html>

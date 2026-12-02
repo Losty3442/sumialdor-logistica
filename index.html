@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logistics Tycoon · Centro de Distribución</title>
+  <link rel="stylesheet" href="./src/ui/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="viewport"></canvas>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud" class="hidden">
+      <!-- Misión -->
+      <div id="hud-mission" class="glass">
+        <div class="kicker" id="hud-stage">ETAPA 1 · RECEPCIÓN</div>
+        <div class="title" id="hud-title">Misión 1 — Recepción de mercancía</div>
+        <div class="objective" id="hud-objective">Cargando…</div>
+        <ul class="steps" id="hud-steps"></ul>
+        <div class="hint" id="hud-hint"></div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div id="hud-stats" class="glass">
+        <div class="stat"><span class="k">Reloj</span><span class="v" id="stat-time">00:00</span></div>
+        <div class="stat"><span class="k">Pedidos OK</span><span class="v" id="stat-orders">0/0</span></div>
+        <div class="stat"><span class="k">Puntaje</span><span class="v" id="stat-score">0</span></div>
+        <div class="stat"><span class="k">Errores</span><span class="v warn" id="stat-errors">0</span></div>
+        <div class="stat"><span class="k">Precisión</span><span class="v" id="stat-accuracy">100%</span></div>
+        <div class="carry" id="stat-carry">Manos vacías</div>
+        <div class="tech" id="stat-tech">Tecnología: —</div>
+      </div>
+
+      <!-- Alarma IoT / avisos de sistema -->
+      <div id="hud-alarms"></div>
+
+      <!-- Minimapa -->
+      <div id="hud-map" class="glass">
+        <canvas id="minimap" width="240" height="200"></canvas>
+        <div class="mm-label">MAPA · CEDIS UnpLog</div>
+        <div class="mm-legend"><span class="dot you"></span>Tú <span class="dot tgt"></span>Objetivo <span class="dot npc"></span>Personal</div>
+      </div>
+
+      <!-- Prompt de interacción -->
+      <div id="hud-prompt" class="hidden">
+        <span class="key" id="prompt-key">E</span>
+        <span id="prompt-text">Interactuar</span>
+        <span class="sub" id="prompt-sub"></span>
+      </div>
+
+      <!-- Panel de vehículo -->
+      <div id="hud-vehicle" class="glass hidden">
+        <div class="vt">MONTACARGAS · Seguridad</div>
+        <div class="vrow"><span>Velocidad</span><b id="veh-speed">0 km/h</b></div>
+        <div class="vrow"><span>Horquillas</span><b id="veh-fork">0.10 m</b></div>
+        <div class="vrow"><span>Carga</span><b id="veh-load">Sin carga</b></div>
+        <div class="vsafe" id="veh-safe">✔ Conducción segura</div>
+        <div class="vkeys">W/S avanzar · A/D girar · ESPACIO freno · R subir · F bajar · E bajar del vehículo</div>
+      </div>
+
+      <!-- Crosshair / mira -->
+      <div id="crosshair"></div>
+
+      <!-- Notificaciones -->
+      <div id="toasts"></div>
+
+      <div id="hud-legend">W A S D moverse · SHIFT correr · Ratón o flechas cámara · E interactuar · F recoger/dejar · TAB inventario · O pedidos · M mapa · ESC pausa</div>
+    </div>
+
+    <!-- ============ PANELES LATERALES ============ -->
+    <div id="panel-inventory" class="side hidden">
+      <h2>Inventario del Centro de Distribución <span class="tag">WMS</span></h2>
+      <div id="inventory-body"></div>
+      <div class="foot">Los datos se actualizan con cada acción en el mundo 3D.</div>
+    </div>
+
+    <div id="panel-orders" class="side hidden">
+      <h2>Pedidos de clientes <span class="tag">TMS</span></h2>
+      <div id="orders-body"></div>
+      <div class="foot">Estados: Pendiente → En preparación → Empaquetado → Despachado → Entregado</div>
+    </div>
+
+    <!-- ============ TARJETA EDUCATIVA ============ -->
+    <div id="edu-card" class="modal hidden">
+      <div class="card">
+        <div class="kicker" id="edu-kicker">TECNOLOGÍA LOGÍSTICA</div>
+        <h2 id="edu-title">…</h2>
+        <div id="edu-body"></div>
+        <div class="edu-actions">
+          <button id="edu-ok" class="btn primary">Entendido <span class="kbd">ESPACIO</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RESUMEN DE MISIÓN ============ -->
+    <div id="screen-results" class="screen hidden">
+      <div class="card wide">
+        <div class="kicker" id="res-kicker">MISIÓN COMPLETADA</div>
+        <h1 id="res-title">Misión 1</h1>
+        <div id="res-kpis" class="kpis"></div>
+        <div id="res-lesson" class="lesson"></div>
+        <div class="edu-actions">
+          <button id="res-continue" class="btn primary">Continuar</button>
+          <button id="res-retry" class="btn">Repetir misión</button>
+          <button id="res-report" class="btn ghost">Descargar informe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ PANTALLA INICIAL ============ -->
+    <div id="screen-start" class="screen">
+      <div class="start-wrap">
+        <div class="brand">
+          <div class="logo">LT</div>
+          <div>
+            <h1>LOGISTICS TYCOON</h1>
+            <h2>Centro de Distribución · UnpLog S.A.C.</h2>
+          </div>
+        </div>
+        <p class="pitch">
+          Eres el nuevo operario del Centro de Distribución. Recibe, inspecciona, almacena, prepara,
+          empaca y despacha pedidos reales. Cada acción que hagas en el almacén mueve el inventario, los
+          pedidos y los indicadores del sistema WMS/TMS.
+        </p>
+        <div class="cols">
+          <div class="col">
+            <h3>Controles</h3>
+            <ul class="keys">
+              <li><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> Desplazarse</li>
+              <li><span class="kbd">SHIFT</span> Correr</li>
+              <li><span class="kbd">RATÓN</span> o <span class="kbd">←</span><span class="kbd">↑</span><span class="kbd">↓</span><span class="kbd">→</span> Cámara en 3ª persona</li>
+              <li><span class="kbd">E</span> Interactuar / usar estación / subir a vehículo</li>
+              <li><span class="kbd">F</span> Recoger / dejar caja o paquete</li>
+              <li><span class="kbd">R</span><span class="kbd">F</span> Montacargas: subir / bajar horquillas</li>
+              <li><span class="kbd">TAB</span> Inventario · <span class="kbd">O</span> Pedidos · <span class="kbd">M</span> Mapa</li>
+              <li><span class="kbd">ESC</span> Pausa</li>
+            </ul>
+          </div>
+          <div class="col">
+            <h3>Jornada de aprendizaje</h3>
+            <ol id="start-missions" class="mission-list"></ol>
+          </div>
+        </div>
+        <div class="start-actions">
+          <button id="btn-start" class="btn primary big">INICIAR TURNO</button>
+          <button id="btn-continue" class="btn big hidden">CONTINUAR JORNADA</button>
+          <button id="btn-reset" class="btn ghost small">Reiniciar progreso</button>
+        </div>
+        <div class="tip">Consejo: mira un objeto y acércate para ver el icono de interacción. El sistema te irá guiando.</div>
+      </div>
+    </div>
+
+    <!-- ============ PAUSA ============ -->
+    <div id="screen-pause" class="screen hidden">
+      <div class="card wide">
+        <div class="kicker">SISTEMA EN PAUSA</div>
+        <h1>Menú de pausa</h1>
+        <div class="kpis" id="pause-kpis"></div>
+        <div class="pause-help">
+          <b>Objetivo actual:</b> <span id="pause-objective">—</span>
+        </div>
+        <div class="edu-actions">
+          <button id="pause-resume" class="btn primary">Reanudar</button>
+          <button id="pause-inventory" class="btn">Inventario</button>
+          <button id="pause-orders" class="btn">Pedidos</button>
+          <button id="pause-restart" class="btn ghost">Reiniciar misión</button>
+        </div>
+        <div class="tip">Tu progreso se guarda automáticamente en este navegador.</div>
+      </div>
+    </div>
+
+    <!-- ============ CARGA ============ -->
+    <div id="loader">
+      <div class="load-box">
+        <div class="spin"></div>
+        <div id="loader-text">Construyendo el centro de distribución…</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

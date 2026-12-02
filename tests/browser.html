@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pruebas de misiones</title>
+<style>body{background:#12212b;color:#eee;font:16px monospace}iframe{width:100%;height:650px;border:0}</style>
+<h1>Pruebas de misiones</h1><pre id="results">Cargando simulador…</pre>
+<iframe src="/"></iframe>
+<script type="module">
+import { missionTarget } from '/src/game/guidance.js';
+const frame = document.querySelector('iframe'), out = document.querySelector('#results');
+const messages = [];
+const assert = (value, message) => { if (!value) throw new Error(message); messages.push('OK · ' + message); };
+async function ready() {
+  const win = frame.contentWindow;
+  if (!win.__story) { requestAnimationFrame(ready); return; }
+  try {
+    const story = win.__story, ctx = win.__game;
+    // Exercise actual setup and entry hooks for all eight missions.
+    for (let index = 0; index < 8; index++) {
+      story.start(index);
+      assert(story.index === index && ctx.hud.targets.length && ctx.hud.targets.every(t => Number.isFinite(t.x) && Number.isFinite(t.z)), `Etapa ${index + 1}: inicio con marcador válido`);
+    }
+    story.start(4);
+    const packing = story.s;
+    assert(packing.toteLeft.data.orderId === packing.order.id && packing.toteLeft.data.units.length === ctx.orders.totalUnits(packing.order), 'Etapa 5: tote existente con todos los productos del pedido asignado');
+    assert(story.missionInfo().objective.includes(packing.order.id) && story.missionInfo().objective.includes(packing.order.client), 'Etapa 5: instrucciones identifican pedido y cliente');
+    assert(missionTarget(story).label.includes(packing.order.id), 'Etapa 5: el marcador identifica el tote del pedido');
+    const assignedId = packing.order.id;
+    story.start(4);
+    assert(story.s.order.id === assignedId && story.s.toteLeft !== packing.toteLeft, 'Etapa 5: reintentar reconstruye el tote sin duplicar el pedido');
+    story.start(2); ctx.hud._closeCard();
+    story.s.planRead = true; story.enterStep(1);
+    const box = story.s.boxes[0].item;
+    ctx.player.pickUp(box); story.update(1 / 60);
+    assert(ctx.hud.targets[0].label.includes(box.data.target), 'Etapa 3: destino coincide con la caja en mano');
+    assert(Number.isFinite(story.beacon.position.y) && story.beacon.position.y > 0, 'Etapa 3: nivel de estantería visible');
+    story.start(3);
+    story.s.order = { lines: [{sku: 'ATU-001', qty: 2, picked: 0}] };
+    story.enterStep(2);
+    assert(Number.isFinite(story.beacon.position.x), 'Etapa 4: entrar en picking no produce coordenadas de texto');
+    story.start(2);
+    assert(story.step === 0 && !story.s.planRead && ctx.hud.targets[0].x === -42.2, 'Reinicio: recupera el objetivo WMS');
+    assert(!win.document.querySelector('#res-stars'), 'Resultados sin estrellas');
+    story.paused = true;
+    out.textContent = 'PASS · ' + messages.length + ' comprobaciones\n' + messages.join('\n');
+  } catch (error) { out.textContent = messages.join('\n') + '\nFAIL · ' + error.stack; }
+}
+requestAnimationFrame(ready);
+</script>

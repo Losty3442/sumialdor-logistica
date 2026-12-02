@@ -1,0 +1,18 @@
+{
+  "name": "logistics-tycoon",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Logistics Tycoon: Centro de Distribucion - simulador 3D educativo de logistica empresarial",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11"
+  }
+}

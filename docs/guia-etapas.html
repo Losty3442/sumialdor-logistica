@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Logistics Tycoon — Guía de las Etapas</title>
+<style>
+  :root {
+    --navy: #0d2b45;
+    --navy2: #16405f;
+    --orange: #f59e0b;
+    --orange2: #ffb020;
+    --ink: #1f2733;
+    --muted: #5b6675;
+    --line: #dfe5ec;
+    --bg-soft: #f5f8fb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Calibri', 'Helvetica Neue', Arial, sans-serif;
+    color: var(--ink);
+    font-size: 10.5pt;
+    line-height: 1.5;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @page { size: A4 portrait; margin: 14mm 13mm 16mm 13mm; }
+
+  h1, h2, h3 { line-height: 1.2; margin: 0; }
+  p { margin: 0 0 6pt; }
+  ul { margin: 0 0 6pt; padding-left: 14pt; }
+  li { margin: 0 0 2.5pt; }
+
+  /* ---------- portada ---------- */
+  .cover { height: 262mm; display: flex; flex-direction: column; break-after: page; }
+  .cover-band {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 70%, #1d5578 100%);
+    color: #fff; border-radius: 10px; padding: 26mm 14mm 18mm 14mm; position: relative; overflow: hidden;
+  }
+  .cover-band::after {
+    content: ''; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px;
+    border: 26px solid rgba(255, 176, 32, 0.25); border-radius: 50%;
+  }
+  .cover-kicker { color: var(--orange2); font-weight: 700; letter-spacing: 2.5px; font-size: 10.5pt; text-transform: uppercase; }
+  .cover-title { font-size: 31pt; font-weight: 800; margin: 8pt 0 2pt; }
+  .cover-sub { font-size: 14.5pt; color: #dbe7f1; font-weight: 400; }
+  .cover-chip-row { margin-top: 12pt; }
+  .cover-chip {
+    display: inline-block; border: 1px solid rgba(255,255,255,0.45); color: #fff; border-radius: 20px;
+    padding: 3pt 10pt; font-size: 9pt; margin: 0 5pt 5pt 0;
+  }
+  .cover-meta { margin-top: auto; padding: 10mm 4mm 0 4mm; color: var(--muted); font-size: 10pt; }
+  .cover-meta b { color: var(--ink); }
+
+  /* ---------- estructura ---------- */
+  .section { margin-top: 4pt; }
+  .section + .section { break-before: page; }
+  h2.sec {
+    font-size: 17pt; font-weight: 800; color: var(--navy);
+    border-bottom: 3px solid var(--orange); padding-bottom: 4pt; margin-bottom: 10pt;
+  }
+  h3.sub { font-size: 12.5pt; color: var(--navy2); margin: 10pt 0 4pt; }
+  .lead { font-size: 11pt; color: #33404f; }
+
+  .card {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8pt 10pt; margin: 7pt 0; break-inside: avoid;
+  }
+  .grid2 { display: flex; gap: 8mm; break-inside: avoid; }
+  .grid2 > div { flex: 1; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 3.5pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-size: 9.5pt; }
+  td { font-size: 9.5pt; }
+  tr:nth-child(even) td { background: #f7fafc; }
+  td.c, th.c { text-align: center; }
+
+  .chips { margin: 3pt 0 6pt; }
+  .chip {
+    display: inline-block; background: #e8f1f8; color: var(--navy2); border: 1px solid #c9dcec;
+    border-radius: 20px; padding: 1.5pt 8pt; font-size: 8.5pt; font-weight: 600; margin: 0 4pt 4pt 0;
+  }
+
+  /* ---------- tarjetas de etapa ---------- */
+  .stage { border: 1px solid var(--line); border-left: 6px solid var(--orange); border-radius: 8px;
+           padding: 10pt 12pt; margin: 0 0 9pt; break-inside: avoid; }
+  .stage-head { display: flex; align-items: baseline; gap: 8pt; }
+  .stage-num { background: var(--navy); color: #fff; font-weight: 800; border-radius: 6px; padding: 2pt 8pt; font-size: 13pt; }
+  .stage-title { font-size: 13.5pt; font-weight: 800; color: var(--navy); }
+  .stage-code { color: var(--muted); font-size: 9pt; margin: 2pt 0 6pt 0; text-transform: uppercase; letter-spacing: 1px; }
+  .stage-goal { background: #fff7e8; border: 1px solid #f3ddb0; border-radius: 6px; padding: 5pt 8pt; margin-bottom: 7pt; }
+  .stage-goal b { color: #8a5a00; }
+  .stage h4 { margin: 6pt 0 2pt; font-size: 10.5pt; color: var(--navy2); text-transform: uppercase; letter-spacing: 0.6px; font-size: 9pt; }
+  .lesson { border-left: 4px solid var(--orange); background: #fff; padding: 5pt 9pt; font-size: 10pt; border-radius: 0 6px 6px 0; }
+  .error-list li::marker { content: '✖  '; }
+
+  .flujo { display: flex; flex-wrap: wrap; gap: 4pt; align-items: center; margin: 6pt 0; }
+  .flujo .paso { background: var(--navy); color: #fff; border-radius: 6px; padding: 3pt 7pt; font-size: 8.8pt; font-weight: 600; }
+  .flujo .flecha { color: var(--orange); font-weight: 800; }
+
+  .note { font-size: 9pt; color: var(--muted); }
+  .footer { margin-top: 10pt; border-top: 1px solid var(--line); padding-top: 5pt; color: var(--muted); font-size: 8.5pt; }
+  .kbd { display: inline-block; border: 1px solid #c4ccd6; border-bottom-width: 2px; border-radius: 4px;
+         padding: 0.5pt 5pt; font-size: 8.5pt; font-weight: 700; background: #fff; color: var(--navy); }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<div class="cover">
+  <div class="cover-band">
+    <div class="cover-kicker">Proyecto de simulación · Logística Empresarial</div>
+    <h1 class="cover-title">Logistics&nbsp;Tycoon</h1>
+    <div class="cover-sub">Centro de Distribución — Guía de las 8 etapas del proceso logístico</div>
+    <div class="cover-chip-row">
+      <span class="cover-chip">Juego 3D en el navegador</span>
+      <span class="cover-chip">WMS · TMS · IoT</span>
+      <span class="cover-chip">8 misiones guiadas</span>
+      <span class="cover-chip">Evaluación con estrellas y KPIs</span>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <p><b>¿Qué es este documento?</b><br>
+    La guía del jugador y del evaluador del simulador. Explica qué enseña cada etapa, cómo se juega,
+    cómo se califica y qué decisiones logísticas reales replica el juego dentro de un centro de
+    distribución en 3D.</p>
+    <p><b>Curso:</b> Logística Empresarial — UNP &nbsp;·&nbsp; <b>Versión:</b> 1.0 &nbsp;·&nbsp; <b>Año:</b> 2026</p>
+  </div>
+</div>
+
+<!-- ================= 1. EL JUEGO ================= -->
+<div class="section">
+  <h2 class="sec">1 · El juego en una página</h2>
+  <p class="lead"><b>Logistics Tycoon: Centro de Distribución</b> es un simulador 3D jugable en el navegador.
+  Eres el nuevo operario del CEDIS y recorres, con tus propias manos, el proceso logístico completo:
+  desde que llega el camión del proveedor hasta que el cliente recibe su pedido.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Un mundo vivo, no una maqueta</h3>
+      <ul>
+        <li><b>Almacén 3D real:</b> muelles de recepción y despacho, racks con niveles y direcciones, faja transportadora, zonas de inspección, preparación, empaque, bahías por destino y oficina.</li>
+        <li><b>Personas:</b> tú y 14 trabajadores con rutinas propias (reciben, mueven totes, escanean y despachan).</li>
+        <li><b>Vehículos conducibles:</b> montacargas con horquillas y reglas de seguridad, y el camión T3 para la última milla.</li>
+        <li><b>Sistemas reales simulados:</b> WMS (inventario por ubicación), TMS (rutas y despachos), sensores IoT y guías de remisión.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 class="sub" style="margin-top:0">Todo lo que haces tiene consecuencias</h3>
+      <ul>
+        <li>El <b>inventario</b> cambia con cada unidad que mueves: si no registras una caja, no existe para el sistema.</li>
+        <li>Los <b>pedidos</b> siguen su ciclo: <i>En preparación → Empaquetado → Despachado → Entregado</i>.</li>
+        <li>Cada <b>error</b> (un SKU equivocado, un bulto en la bahía incorrecta, un impacto con el montacargas) tiene penalización y se refleja en los indicadores.</li>
+        <li>Al final de la jornada obtienes un <b>informe con KPIs y costos logísticos</b> estimados (mano de obra, transporte, almacenamiento y penalidades).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">El recorrido completo</h3>
+  <div class="flujo">
+    <span class="paso">1 · Recepción</span><span class="flecha">→</span>
+    <span class="paso">2 · Inspección</span><span class="flecha">→</span>
+    <span class="paso">3 · Almacenamiento</span><span class="flecha">→</span>
+    <span class="paso">4 · Picking</span><span class="flecha">→</span>
+    <span class="paso">5 · Empaque</span><span class="flecha">→</span>
+    <span class="paso">6 · Despacho</span><span class="flecha">→</span>
+    <span class="paso">7 · Distribución</span><span class="flecha">→</span>
+    <span class="paso">8 · Jornada completa</span>
+  </div>
+  <p class="note">Cada misión enseña una etapa; la misión 8 integra todas en una jornada real con prioridades, límite de tiempo e incidentes.</p>
+
+  <h3 class="sub">Cómo ejecutarlo</h3>
+  <div class="card">
+    <ul>
+      <li>Requisito: <b>Node.js 18 o superior</b> (probado con Node 22).</li>
+      <li>Primera vez: <span class="kbd">npm install</span> dentro de la carpeta del proyecto.</li>
+      <li>Para jugar: <span class="kbd">npm run dev</span> y abrir la URL que muestra la terminal (por ejemplo <i>http://localhost:5173</i>).</li>
+      <li>Versión de producción: <span class="kbd">npm run build</span> y <span class="kbd">npm run preview</span>.</li>
+      <li>El progreso se guarda en el navegador; el menú inicial permite <b>iniciar un turno nuevo</b>, <b>continuar</b> la jornada o <b>entrar a cualquier etapa desbloqueada</b> con un clic.</li>
+    </ul>
+  </div>
+
+  <h3 class="sub">Controles</h3>
+  <table>
+    <tr><th style="width:34%">Tecla</th><th>Acción</th></tr>
+    <tr><td><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></td><td>Caminar por el almacén (A/D desplazan a la izquierda/derecha de la cámara)</td></tr>
+    <tr><td><span class="kbd">Shift</span></td><td>Correr</td></tr>
+    <tr><td><span class="kbd">Ratón</span> / <span class="kbd">←</span> <span class="kbd">↑</span> <span class="kbd">↓</span> <span class="kbd">→</span></td><td>Mover la cámara en 3.ª persona (también arrastrando con el clic sostenido o con las flechas)</td></tr>
+    <tr><td><span class="kbd">E</span></td><td>Interactuar: escanear, usar terminales, aprobar/rechazar, subir y bajar de vehículos</td></tr>
+    <tr><td><span class="kbd">F</span></td><td>A pie: recoger / soltar caja, tote o paquete · Montacargas: bajar horquillas y recoger / soltar palet</td></tr>
+    <tr><td><span class="kbd">R</span></td><td>Montacargas: subir horquillas</td></tr>
+    <tr><td><span class="kbd">Espacio</span></td><td>Freno (montacargas y camión)</td></tr>
+    <tr><td><span class="kbd">Tab</span> · <span class="kbd">O</span> · <span class="kbd">M</span></td><td>Panel de inventario (WMS) · panel de pedidos · minimapa</td></tr>
+    <tr><td><span class="kbd">Esc</span></td><td>Pausa (liberar el mouse · reanudar · reiniciar la misión)</td></tr>
+    <tr><td>Vehículos</td><td><span class="kbd">W</span>/<span class="kbd">S</span> acelerar / reversa · <span class="kbd">A</span>/<span class="kbd">D</span> girar</td></tr>
+  </table>
+</div>
+
+<!-- ================= 2. SISTEMA ================= -->
+<div class="section">
+  <h2 class="sec">2 · Cómo funciona el sistema de juego</h2>
+
+  <h3 class="sub">Los dos sistemas que mueven el almacén</h3>
+  <div class="grid2">
+    <div class="card">
+      <p><b>WMS — Warehouse Management System</b> (el cerebro del almacén):</p>
+      <ul>
+        <li>Registra cada unidad con su <b>ubicación exacta</b> (pasillo-cuerpo-nivel, p. ej. <i>A-05-N2</i>).</li>
+        <li>Sugiere dónde almacenar y genera las <b>tareas de picking</b>.</li>
+        <li>Valida cantidades: no acepta un pedido incompleto.</li>
+        <li>Consulta su estado con <span class="kbd">Tab</span> (inventario) y <span class="kbd">O</span> (pedidos).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p><b>TMS — Transportation Management System</b> (el cerebro del transporte):</p>
+      <ul>
+        <li>Planifica las <b>rutas por destino</b> y asigna el camión.</li>
+        <li>Emite la <b>guía de remisión</b> y la hoja de ruta.</li>
+        <li>Sigue el avance con <b>GPS simulado</b> (kilómetros y tiempos).</li>
+        <li>En la misión 8, <b>replanifica en vivo</b> cuando un cliente se vuelve urgente.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">Puntaje, estrellas y evaluación</h3>
+  <div class="grid2">
+    <div class="card">
+      <ul>
+        <li><b>+ Puntos</b> por cada acción correcta (escanear, guardar, cargar, entregar…) y por cada decisión acertada.</li>
+        <li><b>− Penalización</b> por cada error cometido (reducen puntos y afectan las estrellas).</li>
+        <li><b>Bono de tiempo:</b> (tiempo objetivo − tiempo real) × 4 puntos — terminar antes rinde.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li><b>★★★</b> &nbsp;cero errores y dentro del tiempo objetivo.</li>
+        <li><b>★★</b> &nbsp;hasta 2 errores.</li>
+        <li><b>★</b> &nbsp;3 o más errores — hay que repensar la operación.</li>
+        <li><b>Precisión:</b> porcentaje de decisiones correctas. En el informe final verás además los <b>costos logísticos estimados</b>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="sub">Aprender jugando: tarjetas y decisiones</h3>
+  <p>A lo largo de cada misión aparecen <b>tarjetas educativas</b>: explican qué estás haciendo en ese momento, cómo se llama en la logística real y qué tecnología interviene. Además, hay <b>micro-decisiones</b> (por ejemplo: ¿esta caja cumple los criterios de calidad?, ¿qué tamaño de embalaje corresponde?, ¿el conteo coincide con el documento?) que suman precisión al puntaje. Cada misión cierra con su <b>lección clave</b> y un resumen de resultados.</p>
+
+  <h3 class="sub">Reglas que valen en todas las etapas</h3>
+  <ul>
+    <li><b>Seguridad del montacargas:</b> no se circula con la carga levantada; las horquillas bajan antes de soltar el palet; no se embiste racks ni estanterías.</li>
+    <li><b>Prioridad del peatón:</b> conducir con cuidado en el patio — un “casi atropello” es un error.</li>
+    <li><b>Trazabilidad:</b> toda unidad que se mueve se registra; toda salida lleva guía de remisión.</li>
+  </ul>
+</div>
+
+<!-- ================= 3. ETAPAS ================= -->
+<div class="section">
+  <h2 class="sec">3 · Las 8 etapas en detalle</h2>
+
+  <table>
+    <tr><th class="c" style="width:6%">#</th><th style="width:27%">Misión</th><th>Etapa del proceso</th><th class="c" style="width:13%">Tiempo objetivo</th><th style="width:22%">Tecnologías clave</th></tr>
+    <tr><td class="c">1</td><td>Recepción de mercancía</td><td>Llegada del camión, descarga y registro</td><td class="c">4:40</td><td>WMS · ASN · RFID</td></tr>
+    <tr><td class="c">2</td><td>Inspección de mercancía</td><td>Control de calidad y cuarentena</td><td class="c">4:00</td><td>Calidad · QR · WMS</td></tr>
+    <tr><td class="c">3</td><td>Almacenar los productos</td><td>Ubicación dirigida con montacargas</td><td class="c">5:20</td><td>WMS · Montacargas</td></tr>
+    <tr><td class="c">4</td><td>Preparar un pedido</td><td>Picking por ubicación y validación</td><td class="c">5:00</td><td>WMS · Picking · QR</td></tr>
+    <tr><td class="c">5</td><td>Empaquetar y etiquetar</td><td>Embalaje, peso y etiqueta de envío</td><td class="c">3:30</td><td>Manual · Impresora QR</td></tr>
+    <tr><td class="c">6</td><td>Despachar el pedido</td><td>Clasificación por destino y carga</td><td class="c">4:20</td><td>TMS · Escaneo · Guía</td></tr>
+    <tr><td class="c">7</td><td>Ruta de distribución</td><td>Última milla y entrega al cliente</td><td class="c">7:00</td><td>TMS · GPS · Hoja de ruta</td></tr>
+    <tr><td class="c">8</td><td>Jornada completa</td><td>Todo el proceso + prioridades + incidentes</td><td class="c">15:00</td><td>WMS · TMS · IoT · IA</td></tr>
+  </table>
+
+  <!-- ETAPA 1 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">1</span><span class="stage-title">Recepción de mercancía</span></div>
+    <div class="stage-code">Misión 1 · Etapa logística: Recepción · Escenario: Muelle 1 y zona de recepción</div>
+    <div class="stage-goal"><b>Objetivo:</b> descargar el camión T1 y registrar las cajas en el sistema.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Consulta el <b>aviso de llegada (ASN)</b> en el terminal WMS: qué proveedor llega y qué debe contener la carga.</li>
+      <li>Descarga las cajas del camión T1 y llévalas a la zona de recepción.</li>
+      <li><b>Registra cada caja</b> con el lector: recién entonces existe para el sistema (aumenta el inventario del WMS).</li>
+      <li>Cierra con la verificación <b>“conteo físico vs. documento”</b>.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">WMS</span><span class="chip">ASN (aviso de llegada)</span><span class="chip">RFID</span><span class="chip">Lector QR</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Dejar cajas sin registrar: quedan fuera del inventario y la jornada no cierra.</li>
+      <li>Errar la decisión de verificación: un registro inexacto produce quiebres de stock.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">Recibir no es solo bajar cajas: es <b>verificar contra el aviso de llegada</b> y <b>registrar en el WMS</b>. Un registro exacto evita las diferencias de inventario, causa número uno de quiebres de stock y sobrecostos.</div>
+  </div>
+
+  <!-- ETAPA 2 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">2</span><span class="stage-title">Inspección de mercancía</span></div>
+    <div class="stage-code">Misión 2 · Etapa logística: Control de calidad · Escenario: mesa de inspección y cuarentena</div>
+    <div class="stage-goal"><b>Objetivo:</b> verificar etiquetas, códigos y estado de las cajas recibidas; separar las no conformes.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Cada caja llega a la mesa de inspección con sus datos a la vista (etiqueta, código, estado).</li>
+      <li>Revísala contra los criterios del proveedor y <b>decide: aprobar o rechazar</b>.</li>
+      <li>Las aprobadas pasan al almacén; las no conformes van a <b>cuarentena</b> y el WMS registra la incidencia.</li>
+      <li>La tarjeta de resultados resume aceptadas, rechazadas y el motivo.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">Control de calidad</span><span class="chip">RFID / QR</span><span class="chip">WMS (incidencias)</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Aprobar una caja no conforme: el defecto viaja hasta el cliente final.</li>
+      <li>Rechazar una caja conforme: devolución innecesaria, flete y sobrecosto.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">La calidad se controla <b>en la recepción, no en el cliente</b>. Detectar una no conformidad a tiempo cuesta una llamada al proveedor; detectarla tarde cuesta una devolución, un flete y la confianza del cliente.</div>
+  </div>
+
+  <!-- ETAPA 3 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">3</span><span class="stage-title">Almacenar los productos</span></div>
+    <div class="stage-code">Misión 3 · Etapa logística: Almacenamiento · Escenario: racks A/B/C y pasillos del almacén</div>
+    <div class="stage-goal"><b>Objetivo:</b> ubicar cada caja en su posición definitiva y trasladar el palet con el montacargas.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Lee el <b>plan de almacenamiento sugerido</b> por el WMS (ubicación dirigida según rotación y espacio).</li>
+      <li>Guarda las cajas aprobadas en las ubicaciones indicadas (direcciones tipo <i>A-05-N2</i>).</li>
+      <li>Con el montacargas: baja las horquillas, <b>recoge el palet</b>, elévalo, conduce hasta su ubicación y suéltalo.</li>
+      <li>Alternativa: solicitar el montacargas automático (AGV) para el palet.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">WMS (ubicación dirigida)</span><span class="chip">Montacargas</span><span class="chip">IA de ruteo sugerido</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Circular con la carga levantada o soltar el palet con horquillas altas (norma de seguridad).</li>
+      <li>Impactar racks o estanterías con el montacargas.</li>
+      <li>Ignorar el plan de ubicaciones: el picking posterior será más lento y riesgoso.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">La ubicación es <b>información, no solo espacio</b>. Guardar según el sistema (y registrar el movimiento) hace que el picking sea rápido; mezclar SKU o guardar “donde haya hueco” destruye la productividad.</div>
+  </div>
+
+  <!-- ETAPA 4 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">4</span><span class="stage-title">Preparar un pedido (picking)</span></div>
+    <div class="stage-code">Misión 4 · Etapa logística: Preparación de pedidos · Escenario: pasillos de racks y estación de preparación</div>
+    <div class="stage-goal"><b>Objetivo:</b> recoger los productos del pedido del cliente y validarlos en la estación de preparación.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Lee la <b>orden de preparación</b> en el WMS: SKU, cantidad exacta y ubicación de cada línea.</li>
+      <li>Toma un tote y recorre el almacén: en cada ubicación, escanea y <b>agrega las unidades</b> al tote.</li>
+      <li>Valida el pedido en la estación de preparación: el sistema comprueba que la cantidad sea exacta.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">WMS</span><span class="chip">Picking por ubicación</span><span class="chip">Lector QR</span><span class="chip">Validación de cantidades</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Validar un tote con unidades incompletas: el WMS lo rechaza y penaliza.</li>
+      <li>Recoger un SKU equivocado de la ubicación.</li>
+      <li>Mezclar productos de dos pedidos en el mismo tote.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">El picking se hace <b>con la lista en la mano y el código en la vista</b>. Verificar el SKU contra su ubicación evita el error más costoso del almacén: exactitud 100% = cliente satisfecho y cero reprocesos.</div>
+  </div>
+
+  <!-- ETAPA 5 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">5</span><span class="stage-title">Empaquetar y etiquetar</span></div>
+    <div class="stage-code">Misión 5 · Etapa logística: Empaque y etiquetado · Escenario: mesa de empaque, balanza e impresora</div>
+    <div class="stage-goal"><b>Objetivo:</b> elegir el embalaje correcto, cerrar el paquete y generar la etiqueta de envío.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Lleva el pedido validado a la mesa de empaque.</li>
+      <li><b>Elige el embalaje</b> según el volumen (pequeño, mediano o grande): el sistema recomienda y evalúa la decisión.</li>
+      <li>Cierra el paquete y <b>pésalo</b> en la balanza.</li>
+      <li>Imprime la <b>etiqueta con código QR</b> y pégala: el pedido pasa a <i>EMPAQUETADO</i>.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">Manual de empaque</span><span class="chip">Impresora de etiquetas</span><span class="chip">Código QR / barras</span><span class="chip">WMS</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Empacar un pedido incompleto: el tote debe llegar validado.</li>
+      <li>Caja demasiado grande (el aire viaja y se paga en el flete) o demasiado pequeña (no protege).</li>
+      <li>Omitir la etiqueta: sin ella se pierde la trazabilidad del paquete.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">El embalaje correcto es el que <b>protege sin desperdiciar</b>. Cada litro de aire que viaja en una caja grande se convierte en costo de flete; la etiqueta con QR cierra la trazabilidad.</div>
+  </div>
+
+  <!-- ETAPA 6 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">6</span><span class="stage-title">Despachar el pedido</span></div>
+    <div class="stage-code">Misión 6 · Etapa logística: Despacho · Escenario: bahías por destino y muelle 3</div>
+    <div class="stage-goal"><b>Objetivo:</b> clasificar el paquete según su destino, verificarlo y cargarlo en el camión de reparto.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Lee el <b>plan de despacho</b> y la guía de remisión emitida por el TMS.</li>
+      <li><b>Clasifica el bulto</b> en la bahía de su destino: Norte, Sur, Este u Oeste.</li>
+      <li>Verifícalo (escaneo y peso contra el documento) antes de cargar.</li>
+      <li>Carga el paquete en el <b>camión T3</b> en el muelle de despacho.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">TMS (ruteo por destino)</span><span class="chip">Escaneo de bultos</span><span class="chip">GPS / telemetría</span><span class="chip">Guía de remisión</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Dejar el bulto en la bahía equivocada: viajará por la ruta incorrecta.</li>
+      <li>Cargar sin la verificación previa.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">Cada bulto viaja por <b>una sola ruta</b>. Verificar el destino y documentar la salida (guía de remisión + rastreo GPS) evita el error más caro de la cadena: entregar en el lugar equivocado.</div>
+  </div>
+
+  <!-- ETAPA 7 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">7</span><span class="stage-title">Ruta de distribución</span></div>
+    <div class="stage-code">Misión 7 · Etapa logística: Entrega al cliente · Escenario: patio, portón, autopista y destino</div>
+    <div class="stage-goal"><b>Objetivo:</b> conducir el camión T3 con el pedido hasta el cliente y confirmar la entrega.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li>Revisa la <b>hoja de ruta</b> en el TMS.</li>
+      <li>Sube al camión y conduce: muelle → patio → portón → autopista → cliente.</li>
+      <li>Al llegar, baja del camión y <b>confirma la entrega</b> con el cliente (prueba de entrega digital).</li>
+      <li>Regresa y estaciona el camión en su muelle.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">TMS</span><span class="chip">GPS / telemetría</span><span class="chip">Hoja de ruta</span><span class="chip">Prueba de entrega digital</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Impactos o exceso de velocidad en el patio: el peatón siempre tiene prioridad.</li>
+      <li>Dar por entregado un pedido sin la confirmación del cliente.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">El pedido no termina hasta que el <b>cliente confirma</b>. La última milla se mide en kilómetros, tiempo y cumplimiento (OTIF); conducir con seguridad dentro del patio es parte del servicio.</div>
+  </div>
+
+  <!-- ETAPA 8 -->
+  <div class="stage">
+    <div class="stage-head"><span class="stage-num">8</span><span class="stage-title">Jornada completa en el CEDIS</span></div>
+    <div class="stage-code">Misión 8 · Jornada completa: de la recepción a la entrega · Escenario: todo el centro de distribución</div>
+    <div class="stage-goal"><b>Objetivo:</b> preparar, empacar, despachar y entregar 3 pedidos priorizando según las ventanas horarias y resolviendo incidentes.</div>
+    <h4>En el juego</h4>
+    <ul>
+      <li><b>Planifica:</b> tres pedidos del día (bebidas → Norte, abarrotes → Sur, conservas → Este) con ventanas horarias 09:00–11:00, 11:00–13:00 y 13:00–15:00.</li>
+      <li>Prepara, empaca (con el embalaje correcto) y etiqueta los tres pedidos.</li>
+      <li>Clasifica, verifica y carga todo; luego conduce la <b>ruta consolidada</b> y entrega a los tres clientes.</li>
+      <li><b>Incidentes en vivo:</b> una alarma IoT de temperatura en el rack C (atenderla en el sensor del pasillo C antes de 2 minutos) y una replanificación del TMS (un cliente urgente cambia la prioridad del día).</li>
+      <li>Cierra la jornada en el TMS: <b>informe final con KPIs y costos logísticos</b> descargable.</li>
+    </ul>
+    <h4>Tecnologías</h4>
+    <div class="chips"><span class="chip">WMS</span><span class="chip">TMS</span><span class="chip">IoT (incidencias)</span><span class="chip">GPS</span><span class="chip">IA de ruteo</span></div>
+    <h4>Errores que debes evitar</h4>
+    <ul class="error-list">
+      <li>Ignorar la alarma de temperatura: se pierden productos refrigerados (−100 pts).</li>
+      <li>Validar pedidos incompletos o dejar bultos en la bahía equivocada.</li>
+      <li>No cerrar la jornada en el TMS: sin cierre no hay informe ni día completado.</li>
+    </ul>
+    <h4>Lección clave</h4>
+    <div class="lesson">La logística es un <b>sistema</b>: un error en el picking se paga en el empaque, el despacho y la entrega. Priorizar por ventanas horarias, consolidar la ruta y atender los incidentes a tiempo es lo que separa una operación rentable de una que pierde clientes.</div>
+  </div>
+</div>
+
+<!-- ================= 4. CIERRE ================= -->
+<div class="section">
+  <h2 class="sec">4 · Para la sustentación y el uso en clase</h2>
+
+  <h3 class="sub">Qué demuestra el simulador</h3>
+  <ul>
+    <li><b>Proceso completo:</b> las 8 etapas clásicas de un centro de distribución, ejecutadas de verdad (no en diapositivas): recibo, inspección, almacenamiento, picking, empaque, despacho y entrega.</li>
+    <li><b>Integración de sistemas:</b> WMS + TMS + IoT + GPS trabajando en conjunto, con datos que no se contradicen con el mundo 3D (el stock del panel es el stock real de los racks).</li>
+    <li><b>Gestión por indicadores:</b> puntaje, precisión, cumplimiento de tiempos, estrellas y costos logísticos estimados al cierre de la jornada.</li>
+    <li><b>Consecuencias:</b> cada error tiene un costo y cada registro omitido rompe la trazabilidad — igual que en la operación real.</li>
+  </ul>
+
+  <h3 class="sub">Consejos rápidos para obtener ★★★</h3>
+  <ul>
+    <li>Antes de mover algo, <b>lee la tarea</b> (terminal WMS/TMS): ubicación, cantidad y destino están indicados.</li>
+    <li>Registra todo lo que muevas y verifica dos veces las cantidades antes de validar.</li>
+    <li>Conduce con prudencia: el tiempo extra casi nunca cuesta tanto como un error.</li>
+    <li>En la misión 8, atiende la alarma IoT de inmediato y prioriza los pedidos por su ventana horaria.</li>
+    <li>Usa <span class="kbd">Tab</span> y <span class="kbd">O</span> para consultar el inventario y los pedidos reales antes de decidir.</li>
+  </ul>
+
+  <p class="footer">Logistics Tycoon: Centro de Distribución — Guía de las Etapas · Proyecto del curso de Logística Empresarial (UNP) · 2026.<br>
+  Simulador desarrollado con tecnologías web (Three.js + Vite); todo el contenido 3D es generado por el propio programa.</p>
+</div>
+
+</body>
+</html>
